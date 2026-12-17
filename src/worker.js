@@ -18,8 +18,9 @@ export default {
             const hasFileExtension = url.pathname.match(/\.[a-z0-9]+$/i);
 
             if (hasFileExtension) {
-                // It's a missing static asset. Return the actual 404 response.
-                return response;
+                // It's a missing static asset. During a deploy that can be a new file that hasn't reached this
+                // location yet, so browsers must not keep the 404 for a year like the files in dist/_headers.
+                return new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
             }
 
             // It's a navigation route (no extension). Fallback to the SPA's root.
